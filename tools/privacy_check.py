@@ -601,11 +601,18 @@ def check_gh(args, state, out):
         elif field == "head":
             head = value.split(":")[-1]
         elif value != "-":
-            path = os.path.join(cwd, os.path.expanduser(os.path.expandvars(value)))
-            try:
-                with open(path, encoding="utf-8", errors="replace") as f:
-                    scan_text(f.read(), f"{noun} body", True, ctx, out)
-            except OSError:
+            # Bash runs in the sandbox, whose $TMPDIR is /tmp/claude-<uid>; this hook runs outside it.
+            candidates = [os.path.expandvars(value)]
+            if re.search(r"\$\{?TMPDIR\b", value):
+                candidates.append(re.sub(r"\$\{?TMPDIR\}?", f"/tmp/claude-{os.getuid()}", value))
+            for candidate in candidates:
+                try:
+                    with open(os.path.join(cwd, os.path.expanduser(candidate)), encoding="utf-8", errors="replace") as f:
+                        scan_text(f.read(), f"{noun} body", True, ctx, out)
+                    break
+                except OSError:
+                    continue
+            else:
                 if not state.bodies:
                     out.append((UNREADABLE, f"{noun} body file", ""))
     if kind == "pr" and action == "create":
