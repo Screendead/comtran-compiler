@@ -25,19 +25,11 @@ M6 is done: the 1960 payroll program compiles and runs to end of job, and
 codegen defects 1 to 4, 6 and 8 to 13 are handled. W2 to W4 of the website
 are merged. M7, the diff pass against the 1963 archive, opened on 2026-11-21.
 Read `docs/HANDOVER.md`
-for the live state and the next task.
+when the task needs the live state or the next task.
 
 ## 3. Repository map
 
-| Path | What it holds |
-|---|---|
-| `lib/src/` | The compiler: `cards`, `chars`, `lexer`, `parser`, `ast`, `data`, `codegen`, `loader`, `driver`, `listing`, `emit`, `emulator`, `runtime`, and `mcp` |
-| `bin/` | The executables: `comtranc.dart` (the compiler), `deckconv.dart` (the deck CLI), `deckmcp.dart` (the MCP server) |
-| `test/` | The Dart tests, plus `test/goldens/`, `test/emulator/`, and `test/fixtures/` (the 90.05 and 1960 payroll decks, their mirrors, and the keying notes) |
-| `tool/` | Dart generators for this package |
-| `editors/vscode-punchcard/` | The VS Code punchcard extension (TypeScript, npm) |
-| `docs/` | The language definition and its generated browser mirror `docs/definition/`, HANDOVER, and `docs/design/` |
-| `comtran-manuals/` | The two manual conversions and their page scans. **Read-only.** |
+`comtran-manuals/` holds the two manual conversions and their page scans. **Read-only** (section 8).
 
 ## 4. Commands
 
@@ -362,10 +354,6 @@ Two consequences to expect:
 - Write short, imperative, jargonless commit messages.
 - Make atomic commits. Each component must work in each commit. Never split a
   working component across two commits.
-- Ultracode mode (Jack's multi-agent workflow mode): hand-pick the model for
-  every worker. Pick the least powerful model that can do the job. A cheap
-  model does search and mechanical edits; design and review need a top-tier
-  model. Do not spawn a workflow of 15 top-tier agents.
 - In a workflow worker prompt, never pipe `dart test` through `head` — the
   test runner hangs when `head` exits early. Pipe through `tail -40`, check
   that the output ends with "All tests passed!", and set a 300-second
@@ -442,6 +430,8 @@ Read it before you write a brief or hire a worker. It says:
 
 - One owner for each piece of work, and as many owners as finish the work
   sooner. The owner hands in finished work, not work that waits for review.
+  The owner's own checks are part of that work: a finish line that a machine
+  can check, and one fresh-context look before Jack sees the work.
 - The eye is the test. The eye reads the compiler's output against the
   manual page and its scan. A test guards only what the eye cannot see.
 - The workflow `constitution-audit` brings the code back into line between
